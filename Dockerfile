@@ -36,7 +36,7 @@ RUN R -e "remotes::install_version('optparse', version = '1.8.2', repos = 'https
 # Bioconductor release matched to R 4.6 (see https://bioconductor.org/config.yaml)
 RUN R -e "BiocManager::install(version = '3.23', update = FALSE, ask = FALSE)" \
     && R -e "packages <- c( \
-      'minfi', 'illuminaio', 'BiocParallel', \
+      'minfi', 'illuminaio', 'BiocParallel', 'matrixStats', 'randomForest', \
       'IlluminaHumanMethylation27kmanifest', \
       'IlluminaHumanMethylation450kmanifest', \
       'IlluminaHumanMethylationEPICmanifest', \
@@ -48,6 +48,12 @@ RUN R -e "BiocManager::install(version = '3.23', update = FALSE, ask = FALSE)" \
     ); \
     BiocManager::install(packages, version = '3.23', update = FALSE, ask = FALSE); \
     stopifnot(all(vapply(packages, requireNamespace, logical(1), quietly = TRUE)))"
+
+# RFpurify is distributed on GitHub; pin its source and use the dependencies
+# installed above rather than upgrading the existing package set.
+RUN R -e "remotes::install_github('mwsill/RFpurify@81db9a15a51419790e3a09e04e6dd77af6a11615', dependencies = FALSE, upgrade = 'never'); \
+    stopifnot(requireNamespace('RFpurify', quietly = TRUE)); \
+    stopifnot(!is.null(RFpurify::RFpurify_ABSOLUTE), !is.null(RFpurify::RFpurify_ESTIMATE))"
 
 WORKDIR /workflow
 

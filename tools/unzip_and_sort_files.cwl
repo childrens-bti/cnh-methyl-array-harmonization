@@ -3,6 +3,8 @@ cwlVersion: v1.2
 id: unzip_and_sort_files
 doc: |-
   Unzip and sort idats files into separate directories based on methylation array type.
+  Compressed originals are preserved. Temporary decompressed staging files are
+  removed after the IDATs are copied into their array type directories.
 
 requirements:
 - class: InlineJavascriptRequirement

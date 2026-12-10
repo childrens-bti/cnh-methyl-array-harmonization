@@ -91,10 +91,8 @@ manifest_df <- read_tsv(file = opt$manifest_file, show_col_types = FALSE)
 required_columns <- c("file_name", "Bioassay_ID")
 missing_columns <- setdiff(required_columns, names(manifest_df))
 if (length(missing_columns) > 0) {
-    stop(
-        "Manifest is missing required column(s): ",
-        paste(missing_columns, collapse = ", ")
-    )
+    stop("Manifest is missing required column(s): ",
+         paste(missing_columns, collapse = ", "))
 }
 
 # A rerun may occur after gunzip has removed the original .gz files. Use an
@@ -138,7 +136,7 @@ matched_file_indices[use_unzipped_file] <- match(
 
 not_in_folder <- manifest_file_names[is.na(matched_file_indices)]
 
-out_file <- paste0(out_base, "_additional_files.txt")
+out_file = paste0(out_base, "_additional_files.txt")
 writeLines(
     setdiff(idat_file_names, idat_file_names[matched_file_indices]),
     file.path(out_file)
@@ -159,34 +157,32 @@ message("Unzipping IDAT files")
 BPREDO <- list()
 BPPARAM <- SerialParam()
 
-unzip_dir <- tempfile(pattern = "unzipped-idats-")
-dir.create(unzip_dir)
+# Decompress into a staging directory rather than in place. gunzip() defaults
+# to removing its input, which would delete the caller's original .idat.gz
+# files from base_dir.
+unzip_dir <- file.path(out_dir, "unzipped")
+dir.create(unzip_dir, showWarnings = FALSE)
 
-idat_files <- bplapply(idat_files, function(xx) {
+idat_files <- unlist(bplapply(idat_files, function(xx) {
     if (grepl("\\.gz$", xx)) {
-        message("Unzipping ", xx)
-        destname <- file.path(
-            unzip_dir,
-            sub("\\.gz$", "", basename(xx))
-        )
-        gunzip(
-            xx,
-            destname = destname,
-            overwrite = TRUE,
-            remove = FALSE
-        )
-        xx <- destname
+        dest <- file.path(unzip_dir, sub("\\.gz$", "", basename(xx)))
+        message("Unzipping ", xx, " to ", dest)
+        gunzip(xx, destname = dest, remove = FALSE, overwrite = TRUE)
+        xx <- dest
     }
     xx
-}, BPREDO = BPREDO, BPPARAM = BPPARAM)
+}, BPREDO = BPREDO, BPPARAM = BPPARAM))
 
 message(idat_files)
 
+# Only the probe count of each IDAT is needed, so read them one at a time and
+# let each Quants matrix be freed immediately. Holding all of them costs about
+# 13 MB per EPICv2 IDAT.
 message("Reading IDAT files")
 all_n_probes <- vapply(idat_files, function(xx) {
     message("Reading ", xx)
     nrow(readIDAT(xx)[["Quants"]])
-}, integer(1L))
+}, integer(1L), USE.NAMES = FALSE)
 
 message("Sorting IDAT files into array type folders")
 array_types <- cbind(do.call(rbind, lapply(all_n_probes, .guessArrayTypes)),
@@ -205,3 +201,8 @@ for (array_type in unique_array_types) {
         file.copy(file.path(file), array_type_dir)
     }
 }
+
+# Every decompressed file now has a copy in its array type folder, so the
+# staging copies are redundant. The compressed originals in base_dir are
+# untouched either way.
+unlink(unzip_dir, recursive = TRUE)
