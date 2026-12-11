@@ -18,24 +18,16 @@ their probe sets and joining their sample columns.
 | 3 | [`scripts/02-merge-methyl-matrices.R`](scripts/02-merge-methyl-matrices.R) | [`tools/merge_methyl_matrices.cwl`](tools/merge_methyl_matrices.cwl) | Validates batch metadata and sample schemas, intersects probes, and merges sample columns. For cross-array merges, selects one EPICv2 replicate per CpG using detection p-values. A single batch of a single array type exits successfully without creating merged files. |
 
 [`workflows/methylation-preprocessing.cwl`](workflows/methylation-preprocessing.cwl)
-chains all three steps together, but per its own `doc` field it is **deprecated** —
-run the tools individually instead.
-
-The workflow scatters preprocessing over the sorted array directories. Its
-merge step runs only when `merge_array_types` is `true` (default: `false`).
-It passes sample QC files into merging and exposes the SNP and optional purity
-outputs. Workflow usability work is tracked in
+is **deprecated** — run the tools individually instead. Workflow usability
+work is tracked in
 [issue #5](https://github.com/childrens-bti/cnh-methyl-array-harmonization/issues/5).
 
 ### Supported arrays
 
-The supported workflow and merge inputs are 450k, EPIC/EPICv1, and EPICv2.
+The supported preprocessing and merge inputs are 450k, EPIC/EPICv1, and EPICv2.
 Sorting also recognizes 27k, Allergy, HorvathMammalMethylChip40, and unknown
-arrays, but does not filter them out before workflow preprocessing. An
-unsupported array that errors during preprocessing causes the workflow to
-fail; it is not treated as a successful run with empty results. Allergy-only
-input is expected to fail because the current container lacks its manifest
-and annotation. Although the Dockerfile includes 27k packages, 27k is excluded
+arrays. Allergy preprocessing is expected to fail because the current container
+lacks its manifest and annotation. Although the Dockerfile includes 27k packages, 27k is excluded
 from purity estimation and merging. The local shell driver only preprocesses
 450k, EPICv1, and EPICv2 directories.
 
@@ -108,7 +100,8 @@ Each tool in [`tools/`](tools/) can be run independently with `cwltool`
 needed — `cwltool` auto-generates a `--<input_id>` flag for every input a
 tool declares, so inputs are passed directly on the command line:
 
-This Bash example assumes the cohort contains both EPICv1 and 450k arrays.
+The following commands run the individual CWL tools for a cohort containing
+both EPICv1 and 450k arrays.
 `--outdir` controls where `cwltool` collects each task's outputs; the
 `output_basename` is a filename prefix within the task.
 
@@ -189,7 +182,7 @@ cnh-methyl-array-harmonization
 ├── Dockerfile
 ├── data/                    # Input data to run on
 ├── manifests/               # Manifest files (file_name/Bioassay_ID)
-├── outputs/                 # Workflow output files
+├── outputs/                 # Tool output files
 ├── envs/                    # Conda environment for local cwltool testing
 ├── README.md
 ├── LICENSE
