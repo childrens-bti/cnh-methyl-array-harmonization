@@ -3,12 +3,14 @@ cwlVersion: v1.2
 id: unzip_and_sort_files
 doc: |-
   Unzip and sort idats files into separate directories based on methylation array type.
+  Compressed originals are preserved. Temporary decompressed staging files are
+  removed after the IDATs are copied into their array type directories.
 
 requirements:
 - class: InlineJavascriptRequirement
 - class: ShellCommandRequirement
 - class: DockerRequirement
-  dockerPull: pgc-images.sbgenomics.com/childrens-bti/methyl-harmonization-cwl:v0.1.0
+  dockerPull: pgc-images.sbgenomics.com/childrens-bti/methyl-harmonization-cwl:v1.1.0
 - class: ResourceRequirement
   ramMin: $(inputs.ram * 1000)
   coresMin: $(inputs.cores)

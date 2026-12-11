@@ -4,11 +4,13 @@ id: merge_methyl_matrices
 doc: |-
   Intersect probe sets and merge per-array methylation matrices, joining sample
   columns across input batches. A single input batch is left unchanged.
+  Sample QC metadata is required for every array/batch. Inputs with conflicting
+  normalization methods or incorrect array type metadata are rejected.
 
 requirements:
 - class: InlineJavascriptRequirement
 - class: DockerRequirement
-  dockerPull: pgc-images.sbgenomics.com/childrens-bti/methyl-harmonization-cwl:v0.1.0
+  dockerPull: pgc-images.sbgenomics.com/childrens-bti/methyl-harmonization-cwl:v1.1.0
 - class: ResourceRequirement
   ramMin: $(inputs.ram * 1000)
 - class: InitialWorkDirRequirement
@@ -30,7 +32,7 @@ inputs:
     doc: "Workflow control input; the merge step runs only when this is true."
   methylation_files:
     type: 'File[]'
-    doc: "Per-array parquet outputs from preprocess_illumina_arrays, including detection p-values."
+    doc: "For every input array/batch, supply beta-values-masked, m-values-masked, m-values-unmasked, cn-values, p-values, and sample-qc parquet files from preprocess_illumina_arrays. Sample QC files must contain normalization_method and array_type; older files must be regenerated. QC metadata is checked but is not merged."
   output_basename:
     type: string
     inputBinding:
