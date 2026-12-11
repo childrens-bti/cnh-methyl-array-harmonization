@@ -166,10 +166,7 @@ The three CWL tools currently reference this image via `dockerPull`:
 pgc-images.sbgenomics.com/childrens-bti/methyl-harmonization-cwl:v1.1.0
 ```
 
-Dockerfile changes require rebuilding and publishing the image. The current
-image references alone do not establish that the published image contains
-the new dependencies; update the tools' `dockerPull` values when a new tag
-is published.
+Dockerfile changes require rebuilding and publishing the image.
 
 ## Repository Structure
 
