@@ -163,7 +163,7 @@ and both prediction models.
 The three CWL tools currently reference this image via `dockerPull`:
 
 ```
-pgc-images.sbgenomics.com/childrens-bti/methyl-harmonization-cwl:v0.1.0
+pgc-images.sbgenomics.com/childrens-bti/methyl-harmonization-cwl:v1.1.0
 ```
 
 Dockerfile changes require rebuilding and publishing the image. The current
