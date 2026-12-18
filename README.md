@@ -149,6 +149,37 @@ Run `cwltool tools/<tool>.cwl --help` to see every input a given tool
 accepts (including optional ones like `funnorm`, `snp_filter`, `ram`, and
 `cores`).
 
+### Suggested CAVATICA instances for preprocessing
+
+Use these successful December 2026 runs from
+[ITT-1406](https://cavatica.sbgenomics.com/u/childrens-bti/rokita-itt-1406)
+and [ITT-1429](https://cavatica.sbgenomics.com/u/childrens-bti/fonseca-itt-1429)
+as starting points for sizing `preprocess_illumina_arrays` tasks. Each row
+links to its completed task; all used `funnorm=TRUE`.
+
+| Source task | Array type | Input samples | `ram` (GB requested) | `cores` | Suggested AWS instance |
+|---|---|---|---|---|---|
+| [ITT-1406 EPICv2](https://cavatica.sbgenomics.com/u/childrens-bti/rokita-itt-1406/tasks/3a8f5b31-fc2b-453a-81ca-04a2534d22da) | EPICv2 | 58 | 32 | 16 | `c5.4xlarge` |
+| [ITT-1429 450k](https://cavatica.sbgenomics.com/u/childrens-bti/fonseca-itt-1429/tasks/306762ed-da16-4524-bdb8-1022c867e86b) | 450k | 93 | 32 | 16 | `c5.4xlarge` |
+| [ITT-1429 EPICv2](https://cavatica.sbgenomics.com/u/childrens-bti/fonseca-itt-1429/tasks/4d6063dd-5ff4-4e22-aa58-89fd77733437) | EPICv2 | 944 | 512 | 16 | `r5.24xlarge` |
+| [ITT-1406 EPIC](https://cavatica.sbgenomics.com/u/childrens-bti/rokita-itt-1406/tasks/e1127037-9d16-4ef7-a3d0-0907b8b7de43) | EPIC/EPICv1 | 2,002 | 512 | 16 | `r5.24xlarge` |
+| [ITT-1429 EPIC](https://cavatica.sbgenomics.com/u/childrens-bti/fonseca-itt-1429/tasks/c2342b30-ca86-4fc2-92ee-e84d40544046) | EPIC/EPICv1 | 4,288 | 1,024 | 2 | `x2iedn.8xlarge` |
+
+Sample counts are per array-type task, before zero-MAD filtering, with each
+Red/Grn IDAT pair counted as one sample. ITT-1429 retained 937 EPICv2 samples
+and 4,286 EPIC samples; the other rows retained all input samples.
+
+RAM values are the configured CWL `ram` inputs, rather than measured peak
+usage or total instance memory. Memory needs vary with array type, sample
+count, normalization, and parallelism; these observations provide sizing
+examples rather than validated limits for other cohorts.
+
+For the larger runs, explicitly select the suggested instance in CAVATICA
+along with the listed `ram` and `cores` inputs. The successful `r5.24xlarge`
+and `x2iedn.8xlarge` tasks used an AWS instance hint; automatic scheduling
+failed for some earlier high-memory requests. The 4,288-sample EPIC run
+used two cores, which also sets the R detection p-value worker count.
+
 ## Docker
 
 [`Dockerfile`](Dockerfile) builds an `rocker/r-ver:4.6.1`-based image with
